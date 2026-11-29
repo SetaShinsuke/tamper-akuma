@@ -43,8 +43,8 @@ async function inject() {
     showChart(ON_LISTING);
     showChart(ORDER_LISTING);
     // 点击添加记录
-    addButton(`+出售单记录`, {'left': '1%', 'bottom': '1%'}, _ => addListing(uid, S_LISTING), 0);
-    addButton(`+订购单记录`, {'right': '1%', 'bottom': '1%'}, _ => addListing(uid, B_LISTING), 0);
+    addButton(`+出售单记录`, { 'left': '1%', 'bottom': '1%' }, _ => addListing(uid, S_LISTING), 0);
+    addButton(`+订购单记录`, { 'right': '1%', 'bottom': '1%' }, _ => addListing(uid, B_LISTING), 0);
 }
 
 function checkMyOrder(uid) {
@@ -124,20 +124,20 @@ async function showChart(listingType) {
         }
         return;
     }
-    
+
     billboard.innerHTML = '';
-    
+
     // 创建表格
     let table = document.createElement('table');
     table.style.width = '100%';
     table.style.borderCollapse = 'collapse';
     table.style.fontSize = '12px';
-    
+
     // 创建表头
     let thead = document.createElement('thead');
     let headerRow = document.createElement('tr');
     headerRow.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-    
+
     let headers = ['价格', '数量', '日期'];
     headers.forEach(headerText => {
         let th = document.createElement('th');
@@ -149,37 +149,37 @@ async function showChart(listingType) {
     });
     thead.appendChild(headerRow);
     table.appendChild(thead);
-    
+
     // 创建表格主体
     let tbody = document.createElement('tbody');
-    
+
     histories.forEach(h => {
         let row = document.createElement('tr');
         row.style.cursor = 'pointer';
         row.style.transition = 'background-color 0.2s';
-        
+
         // 价格列
         let priceCell = document.createElement('td');
         priceCell.textContent = (h.price / 100.0).toFixed(2);
         priceCell.style.padding = '4px 8px';
         priceCell.style.borderBottom = '1px solid rgba(255, 255, 255, 0.1)';
-        
+
         // 数量列
         let countCell = document.createElement('td');
         countCell.textContent = h.count;
         countCell.style.padding = '4px 8px';
         countCell.style.borderBottom = '1px solid rgba(255, 255, 255, 0.1)';
-        
+
         // 日期列
         let dateCell = document.createElement('td');
         dateCell.textContent = (new Date(h.record_date)).toLocaleDateString();
         dateCell.style.padding = '4px 8px';
         dateCell.style.borderBottom = '1px solid rgba(255, 255, 255, 0.1)';
-        
+
         row.appendChild(priceCell);
         row.appendChild(countCell);
         row.appendChild(dateCell);
-        
+
         // 鼠标悬停效果
         row.addEventListener('mouseenter', () => {
             row.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
@@ -187,19 +187,19 @@ async function showChart(listingType) {
         row.addEventListener('mouseleave', () => {
             row.style.backgroundColor = '';
         });
-        
+
         // 点击事件
         row.addEventListener('click', () => {
             let url = `${HOST}/pages/#/games/steam_cards/histories?search=${cardUid}&search_by=card_uid&kind=${listingType}`;
             window.open(url, '_blank');
         });
-        
+
         tbody.appendChild(row);
     });
-    
+
     table.appendChild(tbody);
     billboard.appendChild(table);
-    
+
     document.body.appendChild(billboard);
 }
 
@@ -264,7 +264,7 @@ async function addListing(uid, listingType) {
     let mySaleTable = document.querySelector(`div[style*="--grid-column:"]>h2`)?.parentNode.parentNode;
     switch (listingType) {
         case ON_LISTING:
-            cardStatus = 1;  
+            cardStatus = 1;
             // date = mySaleTable.querySelectorAll(`div>span`)[4].innerText;
             date = mySaleTable.querySelectorAll(`div[style*='--text-align: center']>span`)[3].innerText;
             // date = document.querySelector(`.market_listing_row .market_listing_right_cell.market_listing_listed_date.can_combine`).innerText;
@@ -318,7 +318,7 @@ async function addListing(uid, listingType) {
     if (extra) {
         data.extra = extra;
     }
-    if (cardStatus) { // TODO: pihub 修改 card_status
+    if (cardStatus) { // 修改 card_status
         data.card_status = cardStatus;
     }
     console.log(data);
