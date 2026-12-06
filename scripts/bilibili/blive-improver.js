@@ -21,6 +21,8 @@
     removeMosaic();
     // 防止挂机检测
     keepAlive();
+    // 按F全屏
+    addKeymaps();
 })();
 
 function removeWatermark() {
@@ -63,4 +65,18 @@ function keepAlive() {
         }
         return realSetInterval.call(this, func, ...args);
     }
+}
+
+function addKeymaps() {
+    document.addEventListener('keypress', e => {
+        // console.log(`keypress: ${e.code}`);
+        let v = document.querySelector('video');
+        let isInputing = /INPUT/.test(document.activeElement.tagName);
+        if (!v || isInputing) {
+            return
+        }
+        if (e.code === 'KeyF') {
+            // 目前找不到全屏按钮
+        }
+    });
 }
