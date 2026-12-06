@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         jav-down
 // @namespace    http://tampermonkey.net/
-// @version      0.20
+// @version      0.21
 // @description  Click to download video
 // @author       Akuma
 // @match        https://tktube.com/embed/*
@@ -16,6 +16,7 @@
 // @connect      tktube.com
 // @connect      javtiful.com
 // @connect      fast-stream.jav.si
+// @connect      cdn.jav.si
 // @connect      cloudflarestorage.com
 // @connect      *
 // @require      https://raw.githubusercontent.com/SetaShinsuke/tamper-akuma/master/utils/utils.js
@@ -27,8 +28,10 @@
 // body: {video_id: xxx}
 // let API_TIFUL = `https://javtiful.com/ajax/get_cdn`;
 // let API_TIFUL = `https://javtiful.com/ajax/embed_cdn`; // 2025.9.7 更新接口
-let API_TIFUL = `https://javtiful.com/video/{VIDEO_ID}/playback`; // 2025.10.23 更新接口，需要 ticket 参数
+// let API_TIFUL = `https://javtiful.com/video/{VIDEO_ID}/playback`; // 2026.10.23 更新接口，需要 ticket 参数
 // let ticket = JSON.parse(document.querySelector(`#watch-config`).innerHTML)['playback']['ticket']
+// let API_TIFUL = `https://javtiful.com/video/playback`; // 2026.12.7 更新接口，无需 video_id，包含 token 参数无需手动提供
+let TIFUL_HOST = `https://javtiful.com`;
 
 let referer = getReferer();
 // content-type 必要
@@ -170,25 +173,29 @@ function fetchTifulUrl(doSize = false, isEmbed = false) {
         } else {
             console.log(`No video id`);
         }
-        // ticket
-        let ticket;
+        // let ticket;
+        let playbackPath;
         try {
-            ticket = JSON.parse(document.querySelector(`#watch-config`).innerHTML)['playback']['ticket'];
+            // ticket = JSON.parse(document.querySelector(`#watch-config`).innerHTML)['playback']['ticket'];
+            playbackPath = JSON.parse(document.querySelector(`#watch-config`).innerHTML)['playback']['endpoint'];
         } catch (err) {
             console.log(`No ticket`);
         }
 
         // if (isEmbed && video_id) {
-        if (video_id && ticket) {
+        // if (video_id && ticket) {
+        if (video_id && playbackPath) {
             // isEmbed = true 时，通过 POST 方法获取 finalUrl
             let videoId = video_id;
             console.log(`videoId: ${videoId}`);
-            let url = API_TIFUL.replace(`{VIDEO_ID}`, videoId);
+            // let url = API_TIFUL.replace(`{VIDEO_ID}`, videoId);
+            let url = `${TIFUL_HOST}${playbackPath}`;
+            console.log(`API url: ${url}`);
 
             GM_xmlhttpRequest({
                 method: 'POST',
                 url: url,
-                data: `ticket=${ticket}`,
+                // data: `ticket=${ticket}`,
                 headers: HEADERS,
                 onload: function (response) {
                     console.log(response.responseText);
