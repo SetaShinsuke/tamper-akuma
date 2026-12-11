@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         jav-down
 // @namespace    http://tampermonkey.net/
-// @version      0.21
+// @version      0.22
 // @description  Click to download video
 // @author       Akuma
 // @match        https://tktube.com/embed/*
@@ -31,6 +31,7 @@
 // let API_TIFUL = `https://javtiful.com/video/{VIDEO_ID}/playback`; // 2026.10.23 更新接口，需要 ticket 参数
 // let ticket = JSON.parse(document.querySelector(`#watch-config`).innerHTML)['playback']['ticket']
 // let API_TIFUL = `https://javtiful.com/video/playback`; // 2026.12.7 更新接口，无需 video_id，包含 token 参数无需手动提供
+let API_TIFUL = `https://javtiful.com/video/{VIDEO_ID}/playback`; // 2026.12.12 接口回滚，仍需要 ticket 参数
 let TIFUL_HOST = `https://javtiful.com`;
 
 let referer = getReferer();
@@ -77,10 +78,10 @@ var HEADERS = {
         let videoUrl = undefined;
         switch (window.location.hostname) {
             case 'tktube.com':
-                await fetchTubeUrl(doSize).then(res => {
-                    videoUrl = res.url;
-                    size = res.size;
-                });
+                // await fetchTubeUrl(doSize).then(res => {
+                //     videoUrl = res.url;
+                //     size = res.size;
+                // });
                 break;
             case 'javtiful.com':
                 await fetchTifulUrl(doSize, isEmbed).then(res => {
@@ -119,50 +120,6 @@ var HEADERS = {
     console.log(`Buttons added`);
 })();
 
-function fetchTubeUrl(doSize = false) {
-    return new Promise((resolve, reject) => {
-        let url = flashvars.video_alt_url;
-        console.log(`flashvars.video_alt_url: ${url}`);
-        if (!url || url.length === 0) {
-            alert("Get URL fail!");
-            reject(new Error(`Video alt url is empty`));
-        }
-        GM_xmlhttpRequest({
-            method: 'head',
-            url: url,
-            headers: HEADERS,
-            // onreadystatechange(response){
-            //     // 0请求未初始化; 1连接已建立; 2请求已接收; 3请求处理中; 4请求已完成
-            //     console.log(`onreadystatechange`);
-            //     console.log(response)
-            //     unsafeWindow.res = response;
-            // },
-            onload: function (response) {
-                var finalUrl = response.finalUrl;
-                console.log('FinalUrl: ', finalUrl);
-                if (!doSize) {
-                    resolve({
-                        url: finalUrl,
-                        size: ''
-                    });
-                    return
-                }
-                fetchFileSize(finalUrl).then(_size => {
-                    resolve({
-                        url: finalUrl,
-                        size: _size
-                    });
-                }).catch(err => reject(err));
-            },
-            onerror: function (err) {
-                console.log(`获取视频地址出错:`);
-                console.log(err);
-                reject(err);
-            }
-        });
-    })
-}
-
 function fetchTifulUrl(doSize = false, isEmbed = false) {
     return new Promise((resolve, reject) => {
         let finalUrl;
@@ -173,29 +130,29 @@ function fetchTifulUrl(doSize = false, isEmbed = false) {
         } else {
             console.log(`No video id`);
         }
-        // let ticket;
-        let playbackPath;
+        let ticket;
+        // let playbackPath;
         try {
-            // ticket = JSON.parse(document.querySelector(`#watch-config`).innerHTML)['playback']['ticket'];
-            playbackPath = JSON.parse(document.querySelector(`#watch-config`).innerHTML)['playback']['endpoint'];
+            ticket = JSON.parse(document.querySelector(`#watch-config`).innerHTML)['playback']['ticket'];
+            // playbackPath = JSON.parse(document.querySelector(`#watch-config`).innerHTML)['playback']['endpoint'];
         } catch (err) {
             console.log(`No ticket`);
         }
 
         // if (isEmbed && video_id) {
-        // if (video_id && ticket) {
-        if (video_id && playbackPath) {
+        if (video_id && ticket) {
+        // if (video_id && playbackPath) {
             // isEmbed = true 时，通过 POST 方法获取 finalUrl
             let videoId = video_id;
             console.log(`videoId: ${videoId}`);
-            // let url = API_TIFUL.replace(`{VIDEO_ID}`, videoId);
-            let url = `${TIFUL_HOST}${playbackPath}`;
+            let url = API_TIFUL.replace(`{VIDEO_ID}`, videoId);
+            // let url = `${TIFUL_HOST}${playbackPath}`;
             console.log(`API url: ${url}`);
 
             GM_xmlhttpRequest({
                 method: 'POST',
                 url: url,
-                // data: `ticket=${ticket}`,
+                data: `ticket=${ticket}`,
                 headers: HEADERS,
                 onload: function (response) {
                     console.log(response.responseText);
@@ -213,6 +170,7 @@ function fetchTifulUrl(doSize = false, isEmbed = false) {
             });
         } else { // 没有 ticket，点击播放后从 <video> 里找 src
             // isEmbed = false 时，直接从 video source 获取
+            console.log(`无 ticket，从 <video> 获取 src`);
             finalUrl = document.querySelector(`video source`)?.src;
             if (!finalUrl){
                 console.log(`Video source is null`);
@@ -247,15 +205,6 @@ function fetchTifulUrl(doSize = false, isEmbed = false) {
     });
 }
 
-function fetchTifulUrlNew() {
-    // 07939eeaaead6385bd83270993ad46e15da997e95f1b9af123f7e86a4a86823b
-    let videoUrl = document.querySelector(`video source`).src;
-
-    // return new Promise((resolve, reject) => {
-
-    // };
-}
-
 function fetchFileSize(finalUrl) {
     console.log(`Fetch file size, url: ${finalUrl}`);
     return new Promise((resolve, reject) => {
@@ -273,13 +222,20 @@ function fetchFileSize(finalUrl) {
                 console.log(response)
                 unsafeWindow.res = response;
                 if (response.readyState === 2 || response.readyState === 3) {
-                    var contentLength = response.responseHeaders.match(/\ncontent-length:(.*)\r?\n/);
+                    let contentLength = response.responseHeaders.match(/\ncontent-length:(.*)\r?\n/);
                     if (!contentLength || contentLength.length < 2) {
                         console.log(`Error getting content length, headers: `);
                         console.log(response.responseHeaders);
+                        reject(new Error(`Error getting content length, headers`));
                         return
                     }
                     contentLength = parseInt(contentLength[1]);
+                    console.log(`contentLength int: ${contentLength}`);
+                    // 大概率onprogress和onload也拿不到，直接给个0m并中断请求
+                    // if (contentLength <= 0) { 
+                    //     console.log(`content-length = 0, continue request...`);
+                    //     return
+                    // }
                     contentLength = `${(contentLength / 1024 / 1024).toFixed(2)}m`;
                     // document.querySelector('#btnCopy').innerHTML = `Copy (${contentLength})`;
                     console.log(`Video size: ${contentLength}`);
@@ -301,18 +257,23 @@ function fetchFileSize(finalUrl) {
                 // 貌似失效了，现在改在 onReadyStateChange 里判断
                 console.log(`onload: `);
                 console.log(response);
-                // unsafeWindow.res = response;
+                unsafeWindow.onLoadRes = response;
+                let contentLength = -1;
                 if (response.responseText) {
-                    var contentLength = response.responseHeaders.match(/\r\ncontent-length: .*\r\n/)[0];
+                    contentLength = response.responseHeaders.match(/\r\ncontent-length: .*\r\n/)[0];
                     contentLength = contentLength.replace(/\r\n/g, '').replace('content-length: ', '');
                     contentLength = parseInt(contentLength);
-                    contentLength = `${(contentLength / 1024 / 1024).toFixed(2)}m`;
-                    // document.querySelector('#btnCopy').innerHTML = `Copy (${contentLength})`;
-                    console.log(`Video size: ${contentLength}`);
-                    resolve(contentLength);
-                } else {
-                    resolve('??m');
                 }
+                if (contentLength <= 0) {
+                        console.log(`onload, no content-length, abort request...`);
+                        resolve('??m');
+                        req.abort();
+                        return
+                }
+                contentLength = `${(contentLength / 1024 / 1024).toFixed(2)}m`;
+                // document.querySelector('#btnCopy').innerHTML = `Copy (${contentLength})`;
+                console.log(`Video size: ${contentLength}`);
+                resolve(contentLength);                 
             },
             onerror: function (err) {
                 console.log(`获取视频大小出错:`);
@@ -382,7 +343,6 @@ function fetchRule34() {
             pos += 1;
         }
     });
-
 }
 
 function removeShade() {
@@ -399,3 +359,47 @@ function removeShade() {
         ad.style['display'] = 'none';
     }
 }
+
+// function fetchTubeUrl(doSize = false) {
+//     return new Promise((resolve, reject) => {
+//         let url = flashvars.video_alt_url;
+//         console.log(`flashvars.video_alt_url: ${url}`);
+//         if (!url || url.length === 0) {
+//             alert("Get URL fail!");
+//             reject(new Error(`Video alt url is empty`));
+//         }
+//         GM_xmlhttpRequest({
+//             method: 'head',
+//             url: url,
+//             headers: HEADERS,
+//             // onreadystatechange(response){
+//             //     // 0请求未初始化; 1连接已建立; 2请求已接收; 3请求处理中; 4请求已完成
+//             //     console.log(`onreadystatechange`);
+//             //     console.log(response)
+//             //     unsafeWindow.res = response;
+//             // },
+//             onload: function (response) {
+//                 var finalUrl = response.finalUrl;
+//                 console.log('FinalUrl: ', finalUrl);
+//                 if (!doSize) {
+//                     resolve({
+//                         url: finalUrl,
+//                         size: ''
+//                     });
+//                     return
+//                 }
+//                 fetchFileSize(finalUrl).then(_size => {
+//                     resolve({
+//                         url: finalUrl,
+//                         size: _size
+//                     });
+//                 }).catch(err => reject(err));
+//             },
+//             onerror: function (err) {
+//                 console.log(`获取视频地址出错:`);
+//                 console.log(err);
+//                 reject(err);
+//             }
+//         });
+//     })
+// }
