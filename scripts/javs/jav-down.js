@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         jav-down
 // @namespace    http://tampermonkey.net/
-// @version      0.22
+// @version      0.23
 // @description  Click to download video
 // @author       Akuma
 // @match        https://tktube.com/embed/*
@@ -208,6 +208,7 @@ function fetchTifulUrl(doSize = false, isEmbed = false) {
 function fetchFileSize(finalUrl) {
     console.log(`Fetch file size, url: ${finalUrl}`);
     return new Promise((resolve, reject) => {
+        let aborted = false; // 标志位，用于忽略回调
         let req = GM_xmlhttpRequest({
             method: 'get',
             url: finalUrl,
@@ -220,6 +221,10 @@ function fetchFileSize(finalUrl) {
                 // 0请求未初始化; 1连接已建立; 2请求已接收; 3请求处理中; 4请求已完成
                 console.log(`onreadystatechange`);
                 console.log(response)
+                if (aborted) {
+                    console.log(`aborted, ignoring callback...`);
+                    return
+                }
                 unsafeWindow.res = response;
                 if (response.readyState === 2 || response.readyState === 3) {
                     let contentLength = response.responseHeaders.match(/\ncontent-length:(.*)\r?\n/);
@@ -240,15 +245,21 @@ function fetchFileSize(finalUrl) {
                     // document.querySelector('#btnCopy').innerHTML = `Copy (${contentLength})`;
                     console.log(`Video size: ${contentLength}`);
                     req.abort();
+                    aborted = true;
                     resolve(contentLength);
                 }
             },
             onprogress: function (progress) {
                 console.log(`onProgress, total: `, progress.total);
+                if (aborted) {
+                    console.log(`aborted, ignoring callback...`);
+                    return
+                }
                 let contentLength = parseInt(progress.total);
                 contentLength = `${(contentLength / 1024 / 1024).toFixed(2)}m`;
                 // document.querySelector('#btnCopy').innerHTML = `Copy (${contentLength})`;
                 req.abort();
+                aborted = true;
                 console.log(req);
                 console.log(`Video size: ${contentLength}`);
                 resolve(contentLength);
@@ -257,6 +268,10 @@ function fetchFileSize(finalUrl) {
                 // 貌似失效了，现在改在 onReadyStateChange 里判断
                 console.log(`onload: `);
                 console.log(response);
+                if (aborted) {
+                    console.log(`aborted, ignoring callback...`);
+                    return
+                }
                 unsafeWindow.onLoadRes = response;
                 let contentLength = -1;
                 if (response.responseText) {
@@ -268,6 +283,7 @@ function fetchFileSize(finalUrl) {
                         console.log(`onload, no content-length, abort request...`);
                         resolve('??m');
                         req.abort();
+                        aborted = true;
                         return
                 }
                 contentLength = `${(contentLength / 1024 / 1024).toFixed(2)}m`;
