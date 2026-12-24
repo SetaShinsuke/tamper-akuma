@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         DioAddAcq
 // @namespace    http://tampermonkey.net/
-// @version      1.2.5
+// @version      1.2.6
 // @description  添加 Acquisition
 // @author       Akuma
 // @match        https://store.epicgames.com/*
@@ -150,7 +150,7 @@ function injectEpic() {
             //     .querySelector('div>span').innerText.substr(3)) * 100
             let orgPrice = 0;
             // let priceStr = document.querySelector('aside>div>div').innerText.match(/[$¥](.*)\n/);
-            let priceStr = document.querySelector(`section[class*='_sidebar_']>div[class*='eds_']>div>div>span>s`).innerText.match(/[$¥](.*)/);
+            let priceStr = document.querySelector(`section[class*='_sidebar_']>div[class*='eds_']>div>div>span>s`)?.innerText?.match(/[$¥](.*)/);
             if (priceStr && priceStr.length > 1) {
                 priceStr = priceStr[1];
                 orgPrice = parseInt(parseFloat(priceStr) * 100);
