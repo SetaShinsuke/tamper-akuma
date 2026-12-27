@@ -1,6 +1,6 @@
  [Adblock Plus 2.0]
 ! Title: _Akuma ADB filters
-! Version: 26.11.15
+! Version: 26.12.27
 ! Title should be on TOP
 
 ! steam
@@ -52,8 +52,10 @@ eshop-prices.com##tr.ads
 
 ! TV-PC
 bing.com#?#li[class^="b_ad"]
-yxxq23.cc#?#[class*="mac-ad"]
-yxxq23.cc#?#[title*="福利"]
+yxxq22.cc#?#[class*="mac-ad"]
+yxxq22.cc#?#[title*="福利"]
+yxxq30.cc#?#[class*="mac-ad"]
+yxxq30.cc#?#[title*="福利"]
 
 
 ! local
