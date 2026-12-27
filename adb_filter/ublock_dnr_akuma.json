@@ -22,5 +22,13 @@
     "condition": {
       "urlFilter": "||chaseherbalpasty.com^"
     }
+  },
+  {
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||www.yxxq30.cc/api/v2/picks/feed"
+    }
   }
 ]
