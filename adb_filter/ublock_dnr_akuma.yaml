@@ -1,0 +1,30 @@
+---
+action:
+  type: block
+condition:
+  urlFilter: ||fozekikikiminu.com^
+---
+action:
+  type: block
+condition:
+  urlFilter: ||seccc.jasjas.xyz^
+---
+action:
+  type: block
+condition:
+  urlFilter: ||chaseherbalpasty.com^
+---
+action:
+  type: block
+condition:
+  urlFilter: ||redditstatic.com/js/compression-dictionary.dat?*
+---
+action:
+  type: block
+condition:
+  urlFilter: ||edge.mountaintoys.cn^$important
+---
+action:
+  type: block
+condition:
+  urlFilter: ||www.yxxq30.cc/api/v2/picks/feed
